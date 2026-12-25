@@ -156,9 +156,18 @@ explains every step. This section has the same steps and gives what they are for
 
 ### 1. Take the sentences out of Wikipedia and FineWeb-2
 
-From the same dump of the Japanese Wikipedia (2026-07-01), the extended model uses all 50,586 chunks, not a fifth of
-them. It also uses 125,831 chunks of web pages: eight samples of the Japanese part of FineWeb-2, taken one after another
-with this command:
+```bash
+# the prose paragraphs of the articles of the dump: one line "title TAB paragraph"
+java -cp $CORPUS_JAR -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 \
+     com.github.oogasawa.slmime.dataprocessing.corpus.WikiTextExtractor \
+     jawiki-20260701-pages-articles.xml.bz2 > jawiki_text.tsv
+# chunk files wiki_<n>.tsv of 200 paragraphs each, one sentence per row
+java -cp $CORPUS_JAR com.github.oogasawa.slmime.dataprocessing.corpus.WikiToChunks jawiki_text.tsv CHUNK_DIR 0 200
+```
+
+These are the commands of the standard model, on the same dump of the Japanese Wikipedia (2026-07-01). The extended
+model uses all 50,586 chunks, not a fifth of them. It also uses 125,831 chunks of web pages: eight samples of the
+Japanese part of FineWeb-2, taken one after another with this command:
 
 ```bash
 java --enable-native-access=ALL-UNNAMED -jar $PROD_JAR select-pages chunks SAMPLE_DIR \
@@ -191,15 +200,26 @@ java -jar $PAIRS_JAR LLM_URL QWEN_MODEL WORKERS ORDER_FILE PAIRS_DIR
 
 `LLM_URL` is the chat completions URL of an OpenAI-compatible server that serves this model, set up as you like, for
 example with [vLLM](https://docs.vllm.ai/), and `QWEN_MODEL` is the name under which it serves the model. The command is
-run once for the chunks of Wikipedia and once for those of FineWeb-2.
+run once for the chunks of Wikipedia, giving `PAIRS_DIR`, and once for those of FineWeb-2, giving `FW_PAIRS_DIR`.
 
 Qwen3.8 does not answer in place of the sentence, as Gemma 4 sometimes does. In about 0.06 % of the rows of Wikipedia,
 however, it wrote the kanji-kana text in hiragana. These rows were not removed.
 
 ### 3. Correct the readings with dictionaries
 
-The same program with the same dictionaries (`clean-readings`) corrects the readings of both texts. The command of
-fcitx5-slm-ime is run on `PAIRS_DIR` of Wikipedia, giving `CLEAN_DIR`, and on that of FineWeb-2, giving `FW_CLEAN_DIR`.
+```bash
+curl -O https://www.edrdg.org/kanjidic/kanjidic2.xml.gz
+java -cp $CORPUS_JAR com.github.oogasawa.slmime.dataprocessing.corpus.JmdictPairs jmdict_pairs.tsv
+SUDACHI_DIC=$(python3 -c 'import os, sudachidict_full as d; print(os.path.join(os.path.dirname(d.__file__), "resources", "system.dic"))')
+# Wikipedia
+java --enable-native-access=ALL-UNNAMED -jar $PROD_JAR clean-readings PAIRS_DIR CLEAN_DIR \
+     --kanjidic kanjidic2.xml.gz --jmdict jmdict_pairs.tsv --sudachi-dict $SUDACHI_DIC --workers 8
+# FineWeb-2
+java --enable-native-access=ALL-UNNAMED -jar $PROD_JAR clean-readings FW_PAIRS_DIR FW_CLEAN_DIR \
+     --kanjidic kanjidic2.xml.gz --jmdict jmdict_pairs.tsv --sudachi-dict $SUDACHI_DIC --workers 8
+```
+
+The program and the dictionaries are those of the standard model. They correct the readings of both texts.
 
 ### 4. Set the test data apart
 
