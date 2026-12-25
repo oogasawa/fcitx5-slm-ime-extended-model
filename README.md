@@ -1,22 +1,16 @@
 # fcitx5-slm-ime-extended-model
 
-This model converts more accurately than the standard model of
-[fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime), a Japanese kana-to-kanji input method editor (IME) powered
-by a small language model (SLM). It was trained on about 19 times as much data, and is only about 16 % larger. You use
-it in the same way as the standard model.
+The extended model of [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime), a Japanese kana-to-kanji input
+method editor (IME) powered by a small language model (SLM): a character-level Transformer (encoder-decoder) that
+converts hiragana into kanji-kana text, with about 72.6 million parameters. Like the standard model, it is small enough
+to run on the CPU of an ordinary laptop or mini PC alone; no GPU is needed.
 
-| | Standard model | Extended model |
-|---|---|---|
-| Training text | a fifth of the Japanese Wikipedia | all of the Japanese Wikipedia, and web pages (FineWeb-2) |
-| Training data | 4.8 million rows | 90.3 million rows |
-| Parameters | 62.5 million | 72.6 million |
-| Model file (`model.safetensors`) | 250 MB | 291 MB |
-| Sentences that need no correction, Wikipedia | 81 % | 84 % |
-| Sentences that need no correction, web pages | 70 % | 81 % |
+The standard model, which is installed with the program, learned from a fifth of the Japanese Wikipedia. The text that
+people type every day is not only text like that of an encyclopedia, and on the text of web pages the standard model
+makes more errors than on Wikipedia.
 
-The two models are kept apart because of the license of the training data. The training data of the standard model are
-[published](https://huggingface.co/datasets/oogasawa/fcitx5-slm-ime-training-data). Those of this model contain text
-from web pages of third parties, which we cannot redistribute, so they are not published.
+The extended model learned from about 19 times as much data, made from all of the Japanese Wikipedia and from web pages.
+It converts both kinds of text with fewer errors than the standard model, and is used in the same way.
 
 This README follows the order of the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme) and
 has only what concerns the extended model. For everything else, read that README.
@@ -34,6 +28,21 @@ package is installed at a time.
 The packages and their checksums (`SHA256SUMS`) are on
 [GitHub Releases](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/tag/v1). Version 1.5 has Debian
 packages only. See [MODEL_CARD.md](MODEL_CARD.md).
+
+Compared with the standard model:
+
+| | Standard model | Extended model |
+|---|---|---|
+| Training text | a fifth of the Japanese Wikipedia | all of the Japanese Wikipedia, and web pages (FineWeb-2) |
+| Training data | 4.8 million rows | 90.3 million rows |
+| Parameters | 62.5 million | 72.6 million |
+| Model file (`model.safetensors`) | 250 MB | 291 MB |
+| Sentences that need no correction, Wikipedia | 81 % | 84 % |
+| Sentences that need no correction, web pages | 70 % | 81 % |
+
+The two models are kept apart because of the license of the training data. The training data of the standard model are
+[published](https://huggingface.co/datasets/oogasawa/fcitx5-slm-ime-training-data). Those of this model contain text
+from web pages of third parties, which we cannot redistribute, so they are not published.
 
 ## Accuracy
 
