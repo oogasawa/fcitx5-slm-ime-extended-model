@@ -78,8 +78,9 @@ Web pages (FineWeb-2):
 
 ## Install with the Debian packages
 
-Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#install-with-the-debian-packages) first. Then
-install the package of the extended model over the standard one, and restart fcitx5.
+Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#install-with-the-debian-packages) first, and add
+SLM IME to the input methods as in its [After installing](https://github.com/oogasawa/fcitx5-slm-ime#after-installing).
+Then download the package of the extended model and install it.
 
 For version 2.5:
 
@@ -95,42 +96,63 @@ wget https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download
 sudo dpkg -i fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb
 ```
 
+The package takes the place of the model package of fcitx5-slm-ime, which is removed, and puts the model in the same
+directory, `/usr/share/slm-ime/model`. fcitx5 still has the standard model in memory. Restart it:
+
+```bash
+fcitx5 -r -d
+```
+
+SLM IME now converts with the extended model. Nothing else has to be set: SLM IME stays among the input methods, and
+the keys and the user dictionary stay as they are.
+
 To go back to the standard model, download its package from the
 [releases of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime/releases), install it, and restart fcitx5:
 
 ```bash
 sudo apt install ./fcitx5-slm-ime-model_1-1_all.deb                # version 2.5
 sudo apt install ./fcitx5-slm-ime-model-torchscript_1-1_all.deb    # version 1.5
+fcitx5 -r -d
 ```
 
 ## Install with the RPM packages
 
-Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#install-with-the-rpm-packages) first. Then exchange
-the model package, and restart fcitx5:
+Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#install-with-the-rpm-packages) first, and add SLM
+IME to the input methods as in its [After installing](https://github.com/oogasawa/fcitx5-slm-ime#after-installing).
+Then download the package of the extended model, exchange the model package for it, and restart fcitx5:
 
 ```bash
 wget https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm
 sudo dnf swap fcitx5-slm-ime-model ./fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm
+fcitx5 -r -d
 ```
 
+SLM IME now converts with the extended model. Nothing else has to be set: SLM IME stays among the input methods, and
+the keys and the user dictionary stay as they are.
+
 To go back to the standard model, download its package from the
-[releases of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime/releases), and restart fcitx5 after this command:
+[releases of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime/releases), and run:
 
 ```bash
 sudo dnf swap fcitx5-slm-ime-model-extended ./fcitx5-slm-ime-model-1-1.fc44.noarch.rpm
+fcitx5 -r -d
 ```
 
 ## Install from source
 
-With an engine [built from source](https://github.com/oogasawa/fcitx5-slm-ime#install-from-source), put the two model
-files in `/usr/share/slm-ime/model` (or in the directory named by the environment variable `SLM_IME_MODEL_DIR` of
-fcitx5), and restart fcitx5:
+With an engine [built from source](https://github.com/oogasawa/fcitx5-slm-ime#install-from-source) and SLM IME added to
+the input methods, put the two model files in `/usr/share/slm-ime/model` (or in the directory named by the environment
+variable `SLM_IME_MODEL_DIR` of fcitx5), and restart fcitx5:
 
 ```bash
 wget https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2/resolve/main/model.safetensors
 wget https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2/resolve/main/tokenizer.json
 sudo install -D -m 644 -t /usr/share/slm-ime/model model.safetensors tokenizer.json
+fcitx5 -r -d
 ```
+
+SLM IME now converts with the extended model. Nothing else has to be set: SLM IME stays among the input methods, and
+the keys and the user dictionary stay as they are.
 
 ## Make a release
 
