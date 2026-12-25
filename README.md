@@ -51,44 +51,24 @@ The extended model converts more sentences without an error than Zenzai, the neu
 standard model, Mozc and Anthy: 84 % of the sentences of the Japanese Wikipedia (Zenzai 81 %, standard model 81 %,
 Mozc 51 %, Anthy 44 %) and 81 % of the sentences of web pages (Zenzai 78 %, standard model 70 %, Mozc 67 %, Anthy 48 %).
 
-The test data are 36,116 examples from the Japanese Wikipedia and 41,787 from web pages (FineWeb-2) that were not used
-for training the extended model. The figures are the share of examples converted without an error, with nothing in the
-user dictionary.
+The charts show the readings of 20 characters or more, by length; "slm-ime" is the standard model. The test data are
+36,116 examples from the Japanese Wikipedia and 41,787 from web pages (FineWeb-2) that were not used for training the
+extended model. Nothing is in the user dictionary.
 
-| Test text | Scoring | Extended | Zenzai | zenz alone | Standard | Mozc | Anthy |
-|---|---|---|---|---|---|---|---|
-| Wikipedia | strict | 84.1 % | 80.6 % | 77.1 % | 80.6 % | 50.5 % | 44.4 % |
-| Wikipedia | loose | 89.8 % | 87.0 % | 87.5 % | 86.2 % | 69.9 % | 57.8 % |
-| FineWeb-2 | strict | 81.2 % | 78.3 % | 77.4 % | 70.3 % | 66.6 % | 48.1 % |
-| FineWeb-2 | loose | 93.2 % | 92.0 % | 91.5 % | 84.7 % | 84.9 % | 72.1 % |
+Japanese Wikipedia:
 
-Strict and loose scoring are explained in [Accuracy](https://github.com/oogasawa/fcitx5-slm-ime#accuracy) in the README
-of fcitx5-slm-ime.
+![Accuracy on the Japanese Wikipedia by the length of the reading: extended model, Zenzai, zenz, standard model, Mozc and Anthy](docs/accuracy-wikipedia.svg)
+
+Web pages (FineWeb-2):
+
+![Accuracy on web pages by the length of the reading: extended model, Zenzai, zenz, standard model, Mozc and Anthy](docs/accuracy-fineweb2.svg)
 
 Zenzai is [AzooKeyKanaKanjiConverter](https://github.com/azooKey/AzooKeyKanaKanjiConverter) (commit `fddde10`) with its
-dictionary and the model zenz-v3.2-small (`zenz-v3.2-small-Q5_K_M.gguf`), with an inference limit of 10. "zenz alone" is
-the same model without the dictionary, with greedy decoding. Mozc and Anthy are given the reading only; the others are
-also given the text before the cursor. Zenzai crashed on two sentences of Wikipedia, which are counted as errors.
-
-By the length of the reading, with strict scoring, on Wikipedia:
-
-| Reading | Extended | Zenzai | Standard | Mozc | Anthy |
-|---|---|---|---|---|---|
-| 20 to 29 kana | 82.1 % | 77.7 % | 77.8 % | 37.3 % | 27.8 % |
-| 30 to 39 kana | 76.0 % | 70.6 % | 70.4 % | 26.5 % | 17.0 % |
-| 40 to 49 kana | 71.7 % | 65.6 % | 63.6 % | 18.0 % | 9.8 % |
-| 50 to 59 kana | 66.9 % | 59.9 % | 59.8 % | 13.4 % | 6.0 % |
-| 60 kana or more | 54.5 % | 46.4 % | 44.3 % | 8.5 % | 3.2 % |
-
-On FineWeb-2:
-
-| Reading | Extended | Zenzai | Standard | Mozc | Anthy |
-|---|---|---|---|---|---|
-| 20 to 29 kana | 75.8 % | 72.6 % | 61.3 % | 55.8 % | 32.3 % |
-| 30 to 39 kana | 68.1 % | 62.8 % | 53.1 % | 44.9 % | 20.9 % |
-| 40 to 49 kana | 64.2 % | 59.1 % | 45.8 % | 36.7 % | 13.4 % |
-| 50 to 59 kana | 59.2 % | 51.4 % | 39.1 % | 29.3 % | 10.0 % |
-| 60 kana or more | 50.8 % | 46.4 % | 31.0 % | 23.0 % | 5.3 % |
+dictionary and the model zenz-v3.2-small (`zenz-v3.2-small-Q5_K_M.gguf`), with an inference limit of 10. "zenz
+v3.2-small alone" is the same model without the dictionary, with greedy decoding. Mozc and Anthy are given the reading
+only; the others are also given the text before the cursor. Zenzai crashed on two sentences of Wikipedia, which are
+counted as errors. The rest is explained in [Accuracy](https://github.com/oogasawa/fcitx5-slm-ime#accuracy) in the
+README of fcitx5-slm-ime.
 
 ## Speed
 
