@@ -21,24 +21,22 @@ The model comes in two formats: `model.pt` (TorchScript) for version 1.5 of the 
 version 2.5. A model package installs its weight file and `tokenizer.json` in `/usr/share/slm-ime/model/`; one model
 package is installed at a time.
 
-| Model | Training text | Readings written by | Package for 1.5 | Package for 2.5 | Model files |
-|---|---|---|---|---|---|
-| extended | Japanese Wikipedia and FineWeb-2 | Qwen3.8 | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2) |
-
-The packages and their checksums (`SHA256SUMS`) are on
-[GitHub Releases](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/tag/v1). Version 1.5 has Debian
-packages only. See [MODEL_CARD.md](MODEL_CARD.md).
-
-Compared with the standard model:
-
 | | Standard model | Extended model |
 |---|---|---|
 | Training text | a fifth of the Japanese Wikipedia | all of the Japanese Wikipedia, and web pages (FineWeb-2) |
+| Readings written by | Gemma 4 | Qwen3.8 |
 | Training data | 4.8 million rows | 90.3 million rows |
 | Parameters | 62.5 million | 72.6 million |
 | Model file (`model.safetensors`) | 250 MB | 291 MB |
 | Sentences that need no correction, Wikipedia | 81 % | 84 % |
 | Sentences that need no correction, web pages | 70 % | 81 % |
+| Package for 1.5 | `fcitx5-slm-ime-model-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v1.5.0/fcitx5-slm-ime-model-torchscript_1-1_all.deb) | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) |
+| Package for 2.5 | `fcitx5-slm-ime-model`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.0/fcitx5-slm-ime-model_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.0/fcitx5-slm-ime-model-1-1.fc44.noarch.rpm) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) |
+| Model files | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime) | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2) |
+
+The packages of the extended model and their checksums (`SHA256SUMS`) are on
+[GitHub Releases](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/tag/v1). Version 1.5 has Debian
+packages only. See [MODEL_CARD.md](MODEL_CARD.md).
 
 The two models are kept apart because of the license of the training data. The training data of the standard model are
 [published](https://huggingface.co/datasets/oogasawa/fcitx5-slm-ime-training-data). Those of this model contain text
