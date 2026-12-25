@@ -76,15 +76,6 @@ Web pages (FineWeb-2):
 
 ![Accuracy on web pages by the length of the reading: extended model, Zenzai, zenz, standard model, Mozc and Anthy](docs/accuracy-fineweb2.svg)
 
-Zenzai is [AzooKeyKanaKanjiConverter](https://github.com/azooKey/AzooKeyKanaKanjiConverter) (commit `fddde10`) with its
-dictionary and the model zenz-v3.2-small (`zenz-v3.2-small-Q5_K_M.gguf`), with an inference limit of 10. "zenz
-v3.2-small alone" is the same model without the dictionary, with greedy decoding. Zenzai crashed on two sentences of
-Wikipedia, which are counted as errors.
-
-The training set has about 90.3 million examples from the Japanese Wikipedia and from web pages. The model has about 72.6
-million parameters. The readings were written by Qwen3.8, a large language model that needs GPUs, and the obvious errors
-were corrected by post-processing.
-
 ## Install with the Debian packages
 
 Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#install-with-the-debian-packages) first. Then
