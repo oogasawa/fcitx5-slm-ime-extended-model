@@ -1,106 +1,229 @@
 # fcitx5-slm-ime-extended-model
 
 The extended conversion model of [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime), a Japanese
-kana-to-kanji input method for fcitx5. It is an unofficial model that takes the place of the standard model installed
-with the program.
+kana-to-kanji input method editor (IME) powered by a small language model (SLM). It is a character-level Transformer
+(encoder-decoder) with about 72.6 million parameters, trained on the Japanese Wikipedia and on web pages (FineWeb-2).
+Like the standard model, it runs on the CPU alone; no GPU is needed.
 
-| | Extended model | Standard model |
-|---|---|---|
-| Training text | Japanese Wikipedia and FineWeb-2 (web pages) | Japanese Wikipedia |
-| Training rows | 90,309,096 | 4,776,020 |
-| Parameters | 72.6 million | 62.5 million |
-| Sentences of Wikipedia converted without an error | 84.1 % | 80.6 % |
-| Sentences of web pages converted without an error | 81.2 % | 70.3 % |
+This model is unofficial. It takes the place of the standard model, which is installed with the program. The program
+itself, its user dictionary and its keys are described in the
+[README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme).
 
-The accuracy is that of strict scoring, without hints; [MODEL_CARD.md](MODEL_CARD.md) explains how it was measured.
+## Models
 
-## Download
+The model comes in two formats: `model.pt` (TorchScript) for version 1.5 of the program and `model.safetensors` for
+version 2.5. A model package installs its weight file and `tokenizer.json` in `/usr/share/slm-ime/model/`; one model
+package is installed at a time.
 
-| For | Package | File |
-|---|---|---|
-| fcitx5-slm-ime 2.5, Ubuntu and Debian | `fcitx5-slm-ime-model-extended` | [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb) |
-| fcitx5-slm-ime 2.5, Fedora 44 | `fcitx5-slm-ime-model-extended` | [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) |
-| fcitx5-slm-ime 1.5, Ubuntu and Debian | `fcitx5-slm-ime-model-extended-torchscript` | [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) |
+| Model | Training text | Readings written by | Package for 1.5 | Package for 2.5 | Model files |
+|---|---|---|---|---|---|
+| extended (unofficial) | Japanese Wikipedia and FineWeb-2 | Qwen3.8 | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2) |
 
-The checksums are in
-[SHA256SUMS](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/SHA256SUMS). The model files
-alone (`model.safetensors`, `model.pt` and `tokenizer.json`) are on
-[Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2).
+The packages and their checksums (`SHA256SUMS`) are on
+[GitHub Releases](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/tag/v1). Version 1.5 has Debian
+packages only. See [MODEL_CARD.md](MODEL_CARD.md).
 
-## Install
+## Accuracy
 
-Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime) first. Then install the package of the extended
-model, which removes that of the standard model, and restart fcitx5.
+The extended model converts 84 % of the sentences of the Japanese Wikipedia without an error (standard model 81 %,
+Mozc 51 %, Anthy 44 %), and 81 % of the sentences of web pages (standard model 70 %, Mozc 67 %, Anthy 48 %). The
+difference from the standard model is larger on web pages, whose text the standard model did not learn.
 
-Version 2.5 on Ubuntu and Debian:
+The figures are the share of examples converted without an error, with nothing in the user dictionary, on 36,116
+examples from the Japanese Wikipedia and 41,787 from FineWeb-2. Mozc and Anthy are given the reading only; the two
+models are also given the text before the cursor.
+
+| Test text | Scoring | Extended | Standard | Mozc | Anthy |
+|---|---|---|---|---|---|
+| Wikipedia | strict | 84.1 % | 80.6 % | 50.5 % | 44.4 % |
+| Wikipedia | loose | 89.8 % | 86.2 % | 69.9 % | 57.8 % |
+| FineWeb-2 | strict | 81.2 % | 70.3 % | 66.6 % | 48.1 % |
+| FineWeb-2 | loose | 93.2 % | 84.7 % | 84.9 % | 72.1 % |
+
+Strict scoring counts every different character as an error. Loose scoring also accepts another way of writing the same
+words: differences of okurigana, kana or kanji, character width, numerals and symbols.
+
+By the length of the reading, with strict scoring:
+
+| Reading | Wikipedia: extended | standard | Mozc | Anthy | FineWeb-2: extended | standard | Mozc | Anthy |
+|---|---|---|---|---|---|---|---|---|
+| 20 to 29 kana | 82.1 % | 77.8 % | 37.3 % | 27.8 % | 75.8 % | 61.3 % | 55.8 % | 32.3 % |
+| 30 to 39 kana | 76.0 % | 70.4 % | 26.5 % | 17.0 % | 68.1 % | 53.1 % | 44.9 % | 20.9 % |
+| 40 to 49 kana | 71.7 % | 63.6 % | 18.0 % | 9.8 % | 64.2 % | 45.8 % | 36.7 % | 13.4 % |
+| 50 to 59 kana | 66.9 % | 59.8 % | 13.4 % | 6.0 % | 59.2 % | 39.1 % | 29.3 % | 10.0 % |
+| 60 kana or more | 54.5 % | 44.3 % | 8.5 % | 3.2 % | 50.8 % | 31.0 % | 23.0 % | 5.3 % |
+
+## Install with the Debian packages
+
+Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#install-with-the-debian-packages) first. Then
+install the package of the extended model over the standard one, and restart fcitx5.
+
+For version 2.5:
 
 ```bash
 wget https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb
 sudo dpkg -i fcitx5-slm-ime-model-extended_1-1_all.deb
 ```
 
-Version 2.5 on Fedora:
-
-```bash
-wget https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm
-sudo dnf swap fcitx5-slm-ime-model ./fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm
-```
-
-Version 1.5 on Ubuntu and Debian:
+For version 1.5:
 
 ```bash
 wget https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb
 sudo dpkg -i fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb
 ```
 
-## Go back to the standard model
-
-Download the package of the standard model from the
+To go back to the standard model, download its package from the
 [releases of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime/releases), install it, and restart fcitx5:
 
 ```bash
-sudo apt install ./fcitx5-slm-ime-model_1-1_all.deb                                          # 2.5, Ubuntu and Debian
-sudo dnf swap fcitx5-slm-ime-model-extended ./fcitx5-slm-ime-model-1-1.fc44.noarch.rpm       # 2.5, Fedora
-sudo apt install ./fcitx5-slm-ime-model-torchscript_1-1_all.deb                              # 1.5, Ubuntu and Debian
+sudo apt install ./fcitx5-slm-ime-model_1-1_all.deb                # version 2.5
+sudo apt install ./fcitx5-slm-ime-model-torchscript_1-1_all.deb    # version 1.5
 ```
 
-## Train
+## Install with the RPM packages
 
-The model goes through the steps of the section "Train" in the
-[README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#train), which has the programs, with these
-differences from the standard model:
-
-- **Text**: all chunks of the same Wikipedia dump, and eight samples of the Japanese part of FineWeb-2, taken with the
-  operation `select-pages` of `data-processing/prod`.
-- **Readings**: written by Qwen3.8 (`Qwen/Qwen3.8-Flash-Next`, run in the quantized form
-  `Inferact/Qwen3.8-Flash-Next-NVFP4`), not by Gemma 4.
-- **Rows**: 90,309,096 training rows and 770,771 validation rows. The vocabulary is 18,497 characters.
-- **Hints**: every word of the dictionary whose reading, of 6 kana or more, is found in the reading of the row, also
-  when the answer does not have the word; at most 4 for a row. No other wrong words are added.
-- **Training**: on four B200 GPUs, 8 epochs of about 3 hours 40 minutes each, with the same number of layers, number of
-  rows in a step and learning rate.
-
-## Make the packages
-
-`packaging/` has the files that the packages are made from. `MODEL_DIR` is a directory with the model files of Hugging
-Face.
+Install [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#install-with-the-rpm-packages) first. Then exchange
+the model package, and restart fcitx5:
 
 ```bash
-(cd packaging/extended && MODEL_DIR=MODEL_DIR dpkg-buildpackage -b -us -uc)               # deb for 2.5
-(cd packaging/extended-torchscript && MODEL_DIR=MODEL_DIR dpkg-buildpackage -b -us -uc)   # deb for 1.5
+wget https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm
+sudo dnf swap fcitx5-slm-ime-model ./fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm
+```
 
-mkdir -p ~/rpmbuild/SOURCES                                                               # rpm for 2.5
-tar -C MODEL_DIR -czf ~/rpmbuild/SOURCES/fcitx5-slm-ime-model-extended-1.tar.gz model.safetensors tokenizer.json
+To go back to the standard model, download its package from the
+[releases of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime/releases), and restart fcitx5 after this command:
+
+```bash
+sudo dnf swap fcitx5-slm-ime-model-extended ./fcitx5-slm-ime-model-1-1.fc44.noarch.rpm
+```
+
+## Install from source
+
+With an engine [built from source](https://github.com/oogasawa/fcitx5-slm-ime#install-from-source), put the two model
+files in `/usr/share/slm-ime/model` (or in the directory named by the environment variable `SLM_IME_MODEL_DIR` of
+fcitx5), and restart fcitx5:
+
+```bash
+wget https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2/resolve/main/model.safetensors
+wget https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2/resolve/main/tokenizer.json
+sudo install -D -m 644 -t /usr/share/slm-ime/model model.safetensors tokenizer.json
+```
+
+## Make a release
+
+`packaging/` has the files that the packages are made from. `MODEL_DIR` is the absolute path of a directory with
+`model.safetensors`, `model.pt` and `tokenizer.json`, from Hugging Face or from step 8 of "Train".
+
+```bash
+export MODEL_DIR=/path/to/model
+(cd packaging/extended && dpkg-buildpackage -b -us -uc)               # deb for 2.5
+(cd packaging/extended-torchscript && dpkg-buildpackage -b -us -uc)   # deb for 1.5
+
+mkdir -p ~/rpmbuild/SOURCES                                           # rpm for 2.5
+tar -C "$MODEL_DIR" -czf ~/rpmbuild/SOURCES/fcitx5-slm-ime-model-extended-1.tar.gz model.safetensors tokenizer.json
 cp LICENSE-model.txt MODEL_CARD.md ~/rpmbuild/SOURCES/
 rpmbuild -bb packaging/extended/fcitx5-slm-ime-model-extended.spec
 ```
 
+## Train
+
+The programs are those of [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#train), whose section "Train"
+explains every step. This section has the same steps and gives what they are for the extended model. The variables
+`CORPUS_JAR` and `PROD_JAR` are set as in that section.
+
+### 1. Take the sentences out of Wikipedia and FineWeb-2
+
+From the same dump of the Japanese Wikipedia (2026-07-01), the extended model uses all 50,586 chunks, not a fifth of
+them. It also uses 125,831 chunks of web pages: eight samples of the Japanese part of FineWeb-2, taken one after another
+with this command:
+
+```bash
+java --enable-native-access=ALL-UNNAMED -jar $PROD_JAR select-pages chunks SAMPLE_DIR \
+     --revision af9c13333eb981300149d5ca60a8e9d659b276b9 --seed SEED --first-chunk FIRST_CHUNK \
+     --row-groups-per-file ROW_GROUPS --target-sentences SENTENCES --exclude EXCLUDE_DIR
+```
+
+| Sample | `SEED` | `FIRST_CHUNK` | `ROW_GROUPS` | `SENTENCES` |
+|---|---|---|---|---|
+| 1 | 1 | 0 | 4 | 3300000 |
+| 2 | 2 | 10000 | 3 | 3300000 |
+| 3 | 3 | 20000 | 3 | 3300000 |
+| 4 | 4 | 60000 | 12 | 1000000000 |
+| 5 | 5 | 80000 | 12 | 1000000000 |
+| 6 | 6 | 100000 | 12 | 1000000000 |
+| 7 | 7 | 120000 | 12 | 1000000000 |
+| 8 | 8 | 140000 | 12 | 1000000000 |
+
+`EXCLUDE_DIR` has the chunks and the joined `provenance.tsv` of the samples taken before, so that no page and no sentence
+is in two samples. The first sample is taken without `--exclude`.
+
+### 2. Have a language model write the readings
+
+The readings and the phrasal unit (bunsetsu) boundaries of all chunks were written by Qwen3.8 (`Qwen/Qwen3.8-Flash-Next`,
+run in the quantized form `Inferact/Qwen3.8-Flash-Next-NVFP4`), not by Gemma 4.
+
+### 3. Correct the readings with dictionaries
+
+The same program with the same dictionaries (`clean-readings`) corrects the readings of both texts.
+
+### 4. Set the test data apart
+
+The test data are the same as those of the standard model, with one more set from FineWeb-2. The chunks of the test data
+are left out. Of the other chunks, 1 % are the validation data, chosen by a hash of the file name, and the rest are the
+training data. A sentence that is the same as a test sentence is removed from both.
+
+### 5. Make the training rows
+
+The rows are made as for the standard model: the last 100 characters of the text before the cursor, which is left empty
+in 20 % of the rows, and a twin that stops inside the okurigana or particles of the last unit for 20 % of the training
+rows. The extended model has one more kind of row (`--partial-start-percent 20`): another 20 % of the training rows
+get a twin that starts inside the okurigana or particles of the unit before.
+
+The extended model has 90,309,096 training rows and 770,771 validation rows.
+
+### 6. Add the hints
+
+The dictionary is the same table of hard words. A row gets every word whose reading, of 6 kana or more, is found in the
+reading of the row, also when the answer does not have the word; at most 4 words. No other wrong words are added.
+
+### 7. Train
+
+```bash
+torchrun --standalone --nproc_per_node=4 data-processing/src/main/python/train.py --data-dir DATA_DIR --run-name NAME \
+         --epochs 8 --batch-size 1024 --lr 0.001 --d-model 512 --nhead 8 --enc-layers 6 --dec-layers 6 \
+         --d-ff 2048 --dropout 0.1 --max-len 192 --amp tf32 --num-workers 6
+```
+
+The size of the Transformer, the number of rows in a step and the learning rate are those of the standard model. The
+vocabulary is larger, 18,497 characters, and so the model has about 72.6 million parameters. It was trained on four B200
+GPUs, for 8 epochs of about 3 hours 40 minutes each. The released model is that of the last epoch, which had the lowest
+loss on the validation rows.
+
+### 8. Export the model
+
+`export_weights.py` writes `model.safetensors` for version 2.5, and `export_torchscript.py` writes `model.pt` for version
+1.5, as for the standard model.
+
+### 9. Evaluate
+
+The section "Accuracy" gives the results on both sets of the test data.
+
 ## License
 
-The model is licensed under the Creative Commons Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0, see
-`LICENSE-model.txt`). It was trained on text of the [Japanese Wikipedia](https://ja.wikipedia.org/) (CC BY-SA 4.0) and
-of the Japanese part of [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2) (ODC-By 1.0). The readings
-were written by Qwen3.8 (Qwen Community License 1.0) and checked with KANJIDIC2 and JMdict (CC BY-SA 4.0, the Electronic
-Dictionary Research and Development Group) and Sudachi (SudachiDict, Apache License 2.0).
-
 The packaging files are licensed under the Apache License 2.0 (see `LICENSE`).
+
+The trained model is licensed under the Creative Commons Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/, see `LICENSE-model.txt`). It is made from the text of the Japanese
+Wikipedia (https://ja.wikipedia.org/, CC BY-SA 4.0) and of the Japanese part of FineWeb-2
+(https://huggingface.co/datasets/HuggingFaceFW/fineweb-2, ODC-By 1.0). The readings and the phrasal unit (bunsetsu)
+boundaries were made by an LLM, Qwen3.8 (`Qwen/Qwen3.8-Flash-Next`, Qwen Community License 1.0), and checked with
+KANJIDIC2 and JMdict (CC BY-SA 4.0, the Electronic Dictionary Research and Development Group) and Sudachi (SudachiDict,
+Apache License 2.0). The table of hard words is made from JMdict (CC BY-SA 4.0) and the Manbyo dictionary of NAIST
+(CC BY 4.0, https://sociocom.naist.jp/manbyou-dic/).
+
+## Related repositories and data
+
+- [`fcitx5-slm-ime`](https://github.com/oogasawa/fcitx5-slm-ime): the program, with the standard model and the programs
+  that train both models.
+- [Trained model](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2): the model files of the extended
+  model on Hugging Face.
