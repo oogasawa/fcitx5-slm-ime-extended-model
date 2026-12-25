@@ -5,6 +5,11 @@ method editor (IME) powered by a small language model (SLM): a character-level T
 converts hiragana into kanji-kana text, with about 72.6 million parameters. Like the standard model, it is small enough
 to run on the CPU of an ordinary laptop or mini PC alone; no GPU is needed.
 
+Conventional Japanese input methods cut the typed hiragana into words before they choose the kanji, but a correct cut
+requires the meaning of the whole sentence, and the meaning requires a correct cut. fcitx5-slm-ime avoids this circular
+dependency: the model reads the typed hiragana and writes the kanji-kana text together with the phrasal unit (bunsetsu)
+boundaries in one pass, with no separate morphological analyzer.
+
 The standard model, which is installed with the program, learned from a fifth of the Japanese Wikipedia. The text that
 people type every day is not only text like that of an encyclopedia, and on the text of web pages the standard model
 makes more errors than on Wikipedia.
