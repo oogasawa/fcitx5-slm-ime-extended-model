@@ -1,13 +1,25 @@
 # fcitx5-slm-ime-extended-model
 
-The extended conversion model of [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime), a Japanese
-kana-to-kanji input method editor (IME) powered by a small language model (SLM). It is a character-level Transformer
-(encoder-decoder) with about 72.6 million parameters, trained on the Japanese Wikipedia and on web pages (FineWeb-2).
-Like the standard model, it runs on the CPU alone; no GPU is needed.
+This model converts more accurately than the standard model of
+[fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime), a Japanese kana-to-kanji input method editor (IME) powered
+by a small language model (SLM). It was trained on about 19 times as much data, and is only about 16 % larger. You use
+it in the same way as the standard model.
 
-This model takes the place of the standard model, which is installed with the program. This README has the same sections
-as the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme) and gives what is particular to
-the extended model; for the details, read that README.
+| | Standard model | Extended model |
+|---|---|---|
+| Training text | a fifth of the Japanese Wikipedia | all of the Japanese Wikipedia, and web pages (FineWeb-2) |
+| Training data | 4.8 million rows | 90.3 million rows |
+| Parameters | 62.5 million | 72.6 million |
+| Model file (`model.safetensors`) | 250 MB | 291 MB |
+| Sentences that need no correction, Wikipedia | 81 % | 84 % |
+| Sentences that need no correction, web pages | 70 % | 81 % |
+
+The two models are kept apart because of the license of the training data. The training data of the standard model are
+[published](https://huggingface.co/datasets/oogasawa/fcitx5-slm-ime-training-data). Those of this model contain text
+from web pages of third parties, which we cannot redistribute, so they are not published.
+
+This README has the same sections as the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme)
+and gives what is particular to the extended model; for the details, read that README.
 
 ## User dictionary
 
