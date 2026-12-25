@@ -5,9 +5,9 @@ kana-to-kanji input method editor (IME) powered by a small language model (SLM).
 (encoder-decoder) with about 72.6 million parameters, trained on the Japanese Wikipedia and on web pages (FineWeb-2).
 Like the standard model, it runs on the CPU alone; no GPU is needed.
 
-This model is unofficial. It takes the place of the standard model, which is installed with the program. This README has
-the same sections as the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme) and gives what is particular to the
-extended model; for the details, read that README.
+This model takes the place of the standard model, which is installed with the program. This README has the same sections
+as the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme) and gives what is particular to
+the extended model; for the details, read that README.
 
 ## User dictionary
 
@@ -27,7 +27,7 @@ package is installed at a time.
 
 | Model | Training text | Readings written by | Package for 1.5 | Package for 2.5 | Model files |
 |---|---|---|---|---|---|
-| extended (unofficial) | Japanese Wikipedia and FineWeb-2 | Qwen3.8 | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2) |
+| extended | Japanese Wikipedia and FineWeb-2 | Qwen3.8 | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2) |
 
 The packages and their checksums (`SHA256SUMS`) are on
 [GitHub Releases](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/tag/v1). Version 1.5 has Debian

@@ -17,7 +17,7 @@ Obsoletes:      slm-ime-model
 %description
 Weights and tokenizer of a character-level Transformer encoder-decoder with about 72.6 million parameters, trained on
 pairs of a reading and kanji-kana text made from the Japanese Wikipedia and FineWeb-2 web pages.
-It is an unofficial, extended model, used in place of fcitx5-slm-ime-model.
+It is the extended model, used in place of fcitx5-slm-ime-model.
 
 %prep
 %setup -q -c
