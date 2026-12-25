@@ -18,18 +18,8 @@ The two models are kept apart because of the license of the training data. The t
 [published](https://huggingface.co/datasets/oogasawa/fcitx5-slm-ime-training-data). Those of this model contain text
 from web pages of third parties, which we cannot redistribute, so they are not published.
 
-This README has the same sections as the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme)
-and gives what is particular to the extended model; for the details, read that README.
-
-## User dictionary
-
-The user dictionary is part of the program and works in the same way with the extended model.
-See [User dictionary](https://github.com/oogasawa/fcitx5-slm-ime#user-dictionary) in the README of fcitx5-slm-ime.
-
-## How it works
-
-The engine is the same; only the files in `/usr/share/slm-ime/model` are different.
-See [How it works](https://github.com/oogasawa/fcitx5-slm-ime#how-it-works) in the README of fcitx5-slm-ime.
+This README follows the order of the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme) and
+has only what concerns the extended model. For everything else, read that README.
 
 ## Models
 
@@ -47,13 +37,18 @@ packages only. See [MODEL_CARD.md](MODEL_CARD.md).
 
 ## Accuracy
 
-The extended model converts more sentences without an error than Zenzai, the neural conversion of azooKey, and than the
-standard model, Mozc and Anthy: 84 % of the sentences of the Japanese Wikipedia (Zenzai 81 %, standard model 81 %,
-Mozc 51 %, Anthy 44 %) and 81 % of the sentences of web pages (Zenzai 78 %, standard model 70 %, Mozc 67 %, Anthy 48 %).
+The figures of this section were measured with the extended model, `fcitx5-slm-ime-model-extended`, with nothing in the
+user dictionary.
 
-The charts show the readings of 20 characters or more, by length; "slm-ime" is the standard model. The test data are
-36,116 examples from the Japanese Wikipedia and 41,787 from web pages (FineWeb-2) that were not used for training the
-extended model. Nothing is in the user dictionary.
+Compared with Zenzai, the neural conversion of azooKey, and with the standard model, Mozc and Anthy, it converts
+sentences with fewer errors: 84 % of the sentences of the Japanese Wikipedia without an error (Zenzai 81 %, standard
+model 81 %, Mozc 51 %, Anthy 44 %), and 81 % of the sentences of web pages (Zenzai 78 %, standard model 70 %, Mozc 67 %,
+Anthy 48 %). It also has the fewest errors at every length of the reading in the charts.
+
+We compared the conversion on 36,116 examples from the Japanese Wikipedia, the same as those of the standard model, and
+on 41,787 examples from web pages (FineWeb-2). None of them was used for training the extended model. Mozc and Anthy are
+given the reading only; the others are also given the text before the cursor. The charts show the readings of 20
+characters or more, by length; "slm-ime" is the standard model.
 
 Japanese Wikipedia:
 
@@ -65,20 +60,12 @@ Web pages (FineWeb-2):
 
 Zenzai is [AzooKeyKanaKanjiConverter](https://github.com/azooKey/AzooKeyKanaKanjiConverter) (commit `fddde10`) with its
 dictionary and the model zenz-v3.2-small (`zenz-v3.2-small-Q5_K_M.gguf`), with an inference limit of 10. "zenz
-v3.2-small alone" is the same model without the dictionary, with greedy decoding. Mozc and Anthy are given the reading
-only; the others are also given the text before the cursor. Zenzai crashed on two sentences of Wikipedia, which are
-counted as errors. The rest is explained in [Accuracy](https://github.com/oogasawa/fcitx5-slm-ime#accuracy) in the
-README of fcitx5-slm-ime.
+v3.2-small alone" is the same model without the dictionary, with greedy decoding. Zenzai crashed on two sentences of
+Wikipedia, which are counted as errors.
 
-## Speed
-
-The model is computed on the CPU alone. The times in the README of fcitx5-slm-ime are those of the standard model.
-See [Speed](https://github.com/oogasawa/fcitx5-slm-ime#speed) in the README of fcitx5-slm-ime.
-
-## Integration of Anthy for the alternative kanji
-
-Anthy supplies the alternative kanji, and the extended model puts them in order.
-See [Integration of Anthy for the alternative kanji](https://github.com/oogasawa/fcitx5-slm-ime#integration-of-anthy-for-the-alternative-kanji) in the README of fcitx5-slm-ime.
+The training set has about 90.3 million examples from the Japanese Wikipedia and from web pages. The model has about 72.6
+million parameters. The readings were written by Qwen3.8, a large language model that needs GPUs, and the obvious errors
+were corrected by post-processing.
 
 ## Install with the Debian packages
 
@@ -151,11 +138,6 @@ tar -C "$MODEL_DIR" -czf ~/rpmbuild/SOURCES/fcitx5-slm-ime-model-extended-1.tar.
 cp LICENSE-model.txt MODEL_CARD.md ~/rpmbuild/SOURCES/
 rpmbuild -bb packaging/extended/fcitx5-slm-ime-model-extended.spec
 ```
-
-## Keys
-
-The keys are those of the program.
-See [Keys](https://github.com/oogasawa/fcitx5-slm-ime#keys) in the README of fcitx5-slm-ime.
 
 ## Train
 
@@ -239,11 +221,6 @@ loss on the validation rows.
 ### 9. Evaluate
 
 The section "Accuracy" gives the results on both sets of the test data.
-
-## Version 1 and version 2
-
-The extended model has a package for version 1.5 and one for version 2.5 of the program.
-See [Version 1 and version 2](https://github.com/oogasawa/fcitx5-slm-ime#version-1-and-version-2) in the README of fcitx5-slm-ime.
 
 ## License
 
