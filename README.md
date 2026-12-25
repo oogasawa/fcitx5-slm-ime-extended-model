@@ -152,7 +152,7 @@ rpmbuild -bb packaging/extended/fcitx5-slm-ime-model-extended.spec
 
 The programs are those of [fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#train), whose section "Train"
 explains every step. This section has the same steps and gives what they are for the extended model. The variables
-`CORPUS_JAR` and `PROD_JAR` are set as in that section.
+`CORPUS_JAR`, `PAIRS_JAR`, `PROD_JAR`, `PLAN_JAR` and `PY` are set as in that section.
 
 ### 1. Take the sentences out of Wikipedia and FineWeb-2
 
@@ -183,17 +183,38 @@ is in two samples. The first sample is taken without `--exclude`.
 ### 2. Have a language model write the readings
 
 The readings and the phrasal unit (bunsetsu) boundaries of all chunks were written by Qwen3.8 (`Qwen/Qwen3.8-Flash-Next`,
-run in the quantized form `Inferact/Qwen3.8-Flash-Next-NVFP4`), not by Gemma 4.
+run in the quantized form `Inferact/Qwen3.8-Flash-Next-NVFP4`), not by Gemma 4:
+
+```bash
+java -jar $PAIRS_JAR LLM_URL QWEN_MODEL WORKERS ORDER_FILE PAIRS_DIR
+```
+
+`LLM_URL` is the chat completions URL of an OpenAI-compatible server that serves this model, set up as you like, for
+example with [vLLM](https://docs.vllm.ai/), and `QWEN_MODEL` is the name under which it serves the model. The command is
+run once for the chunks of Wikipedia and once for those of FineWeb-2.
 
 ### 3. Correct the readings with dictionaries
 
-The same program with the same dictionaries (`clean-readings`) corrects the readings of both texts.
+The same program with the same dictionaries (`clean-readings`) corrects the readings of both texts. The command of
+fcitx5-slm-ime is run on `PAIRS_DIR` of Wikipedia, giving `CLEAN_DIR`, and on that of FineWeb-2, giving `FW_CLEAN_DIR`.
 
 ### 4. Set the test data apart
 
 The test data are the same as those of the standard model, with one more set from FineWeb-2. The chunks of the test data
 are left out. Of the other chunks, 1 % are the validation data, chosen by a hash of the file name, and the rest are the
 training data. A sentence that is the same as a test sentence is removed from both.
+
+```bash
+# test-B: rows of the FineWeb-2 test chunks, with the lengths of the readings shared as in test-A
+java -jar $PROD_JAR sample-by-length wikipedia-5M_test-A.tsv FW_TEST_DIR test-B.tsv --seed 20261216 --min-rows 10000
+# the other chunks without the test sentences
+java -jar $PROD_JAR drop-eval-sentences WIKI_TEST_DIR FW_TEST_DIR CLEAN_DIR FW_CLEAN_DIR SPLIT_DIR
+```
+
+`wikipedia-5M_test-A.tsv` is test-A of the [training data of the standard
+model](https://huggingface.co/datasets/oogasawa/fcitx5-slm-ime-training-data). `WIKI_TEST_DIR` has the test chunks of
+Wikipedia, chosen as in fcitx5-slm-ime, and `FW_TEST_DIR` has the 167 test chunks of FineWeb-2, `fw_0900000_pairs.tsv`
+to `fw_0900166_pairs.tsv`, both after step 3.
 
 ### 5. Make the training rows
 
@@ -202,6 +223,18 @@ in 20 % of the rows, and a twin that stops inside the okurigana or particles of 
 rows. The extended model has one more kind of row (`--partial-start-percent 20`): another 20 % of the training rows
 get a twin that starts inside the okurigana or particles of the unit before.
 
+```bash
+java -jar $PROD_JAR build-context-data SPLIT_DIR DATA_DIR --test-percent 0 --context-chars 100 --empty-percent 20 \
+     --partial-end-percent 20 --partial-start-percent 20 --hiragana-source
+# the rows of test-B, made in the same way; those of test-A are test.tsv of the standard model
+jshell --class-path $PLAN_JAR - <<'EOF'
+import com.github.oogasawa.slmime.dataprocessing.prod.buildcontextdata.ContextDataBuilder
+import com.github.oogasawa.slmime.dataprocessing.plan.strategy.Strategy2
+ContextDataBuilder.buildSplit(Path.of("test-B.tsv"), "test", Path.of("DATA_DIR/test-B.tsv"), Strategy2.contextOptions(),
+                              System.out)
+EOF
+```
+
 The extended model has 90,309,096 training rows and 770,771 validation rows.
 
 ### 6. Add the hints
@@ -209,10 +242,26 @@ The extended model has 90,309,096 training rows and 770,771 validation rows.
 The dictionary is the same table of hard words. A row gets every word whose reading, of 6 kana or more, is found in the
 reading of the row, also when the answer does not have the word; at most 4 words. No other wrong words are added.
 
+```bash
+mkdir HINT_DIR
+jshell --class-path $PLAN_JAR - <<'EOF'
+import com.github.oogasawa.slmime.dataprocessing.plan.ops.HintRows
+var words = HintRows.loadHardWords(Path.of("/usr/share/slm-ime/hard_words.tsv"), 3)
+var hints = new HintRows(words, 6, 4, 192, 0)
+hints.convertFile(Path.of("DATA_DIR/train.tsv"), Path.of("HINT_DIR/train.tsv"), true, 8)
+hints.convertFile(Path.of("DATA_DIR/valid.tsv"), Path.of("HINT_DIR/valid.tsv"), true, 8)
+hints.convertFile(Path.of("STANDARD_DATA_DIR/test.tsv"), Path.of("HINT_DIR/test-A.tsv"), false, 8)
+hints.convertFile(Path.of("DATA_DIR/test-B.tsv"), Path.of("HINT_DIR/test-B.tsv"), false, 8)
+EOF
+```
+
+`STANDARD_DATA_DIR` is `DATA_DIR` of the standard model. Unlike the standard model, no `tokenizer.json` is put in
+`HINT_DIR`: `train.py` makes the vocabulary from the training rows with hints.
+
 ### 7. Train
 
 ```bash
-torchrun --standalone --nproc_per_node=4 data-processing/src/main/python/train.py --data-dir DATA_DIR --run-name NAME \
+torchrun --standalone --nproc_per_node=4 data-processing/src/main/python/train.py --data-dir HINT_DIR --run-name NAME \
          --epochs 8 --batch-size 1024 --lr 0.001 --d-model 512 --nhead 8 --enc-layers 6 --dec-layers 6 \
          --d-ff 2048 --dropout 0.1 --max-len 192 --amp tf32 --num-workers 6
 ```
@@ -225,11 +274,29 @@ loss on the validation rows.
 ### 8. Export the model
 
 `export_weights.py` writes `model.safetensors` for version 2.5, and `export_torchscript.py` writes `model.pt` for version
-1.5, as for the standard model.
+1.5, as for the standard model:
+
+```bash
+python3 $PY/export_weights.py checkpoints/NAME/best.pt MODEL_DIR/model.safetensors 100
+python3 $PY/export_torchscript.py checkpoints/NAME/best.pt MODEL_DIR/model.pt 100
+cp HINT_DIR/tokenizer.json MODEL_DIR/
+```
+
+`MODEL_DIR` is the model directory, as in fcitx5-slm-ime.
 
 ### 9. Evaluate
 
-The section "Accuracy" gives the results on both sets of the test data.
+The section "Accuracy" gives the results on both sets of the test data. They are measured as for the standard model,
+once for each set; for test-B:
+
+```bash
+python3 $PY/eval/greedy_check.py checkpoints/NAME HINT_DIR 1000000 8 HINT_DIR/test-B.tsv
+python3 $PY/eval/greedy_check.py checkpoints/NAME HINT_DIR 1000000 8 DATA_DIR/test-B.tsv NAME.tsv
+java --enable-native-access=ALL-UNNAMED -jar $PROD_JAR compare-systems cut DATA_DIR/test-B.tsv compared.tsv \
+     NAME=NAME.tsv
+```
+
+For test-A, `HINT_DIR/test-A.tsv` and `STANDARD_DATA_DIR/test.tsv` take the places of the two files of test-B.
 
 ## License
 
