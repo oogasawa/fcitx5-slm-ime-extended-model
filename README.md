@@ -52,15 +52,21 @@ from web pages of third parties, which we cannot redistribute, so they are not p
 The figures of this section were measured with the extended model, `fcitx5-slm-ime-model-extended`, with nothing in the
 user dictionary.
 
-Compared with Zenzai, the neural conversion of azooKey, and with the standard model, Mozc and Anthy, it converts
-sentences with fewer errors: 84 % of the sentences of the Japanese Wikipedia without an error (Zenzai 81 %, standard
-model 81 %, Mozc 51 %, Anthy 44 %), and 81 % of the sentences of web pages (Zenzai 78 %, standard model 70 %, Mozc 67 %,
-Anthy 48 %). It also has the fewest errors at every length of the reading in the charts.
+The charts below compare six conversions of two kinds. Mozc and Anthy are traditional ones, which use a dictionary and
+statistics of words. The others use a Transformer: the extended model and the standard model ("slm-ime" in the charts)
+are encoder-decoder models, and zenz is a GPT-2 model. Zenzai is the conversion system of azooKey, which uses zenz
+together with a dictionary.
 
-We compared the conversion on 36,116 examples from the Japanese Wikipedia, the same as those of the standard model, and
-on 41,787 examples from web pages (FineWeb-2). None of them was used for training the extended model. Mozc and Anthy are
-given the reading only; the others are also given the text before the cursor. The charts show the readings of 20
-characters or more, by length; "slm-ime" is the standard model.
+The horizontal axis is the length of the reading in characters, from 20 characters. The vertical axis of the upper
+charts is the average number of places to correct in a sentence (lower is better), and that of the lower charts is the
+share of the sentences with nothing to correct (higher is better). A place to correct is a run of characters where the
+output differs from the correct text. The charts on the left count every different character as an error (strict
+scoring); those on the right also accept another way of writing the same words, such as a difference of okurigana or
+of kana and kanji (loose scoring).
+
+We used 36,116 examples from the Japanese Wikipedia, the same as those of the standard model, and 41,787 examples from
+web pages (FineWeb-2). None of them was used for training the extended model. Mozc and Anthy are given the reading only;
+the others are also given the text before the cursor.
 
 Japanese Wikipedia:
 
