@@ -5,9 +5,19 @@ kana-to-kanji input method editor (IME) powered by a small language model (SLM).
 (encoder-decoder) with about 72.6 million parameters, trained on the Japanese Wikipedia and on web pages (FineWeb-2).
 Like the standard model, it runs on the CPU alone; no GPU is needed.
 
-This model is unofficial. It takes the place of the standard model, which is installed with the program. The program
-itself, its user dictionary and its keys are described in the
-[README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme).
+This model is unofficial. It takes the place of the standard model, which is installed with the program. This README has
+the same sections as the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme) and gives what is particular to the
+extended model; for the details, read that README.
+
+## User dictionary
+
+The user dictionary is part of the program and works in the same way with the extended model.
+See [User dictionary](https://github.com/oogasawa/fcitx5-slm-ime#user-dictionary) in the README of fcitx5-slm-ime.
+
+## How it works
+
+The engine is the same; only the files in `/usr/share/slm-ime/model` are different.
+See [How it works](https://github.com/oogasawa/fcitx5-slm-ime#how-it-works) in the README of fcitx5-slm-ime.
 
 ## Models
 
@@ -25,33 +35,58 @@ packages only. See [MODEL_CARD.md](MODEL_CARD.md).
 
 ## Accuracy
 
-The extended model converts 84 % of the sentences of the Japanese Wikipedia without an error (standard model 81 %,
-Mozc 51 %, Anthy 44 %), and 81 % of the sentences of web pages (standard model 70 %, Mozc 67 %, Anthy 48 %). The
-difference from the standard model is larger on web pages, whose text the standard model did not learn.
+The extended model converts more sentences without an error than Zenzai, the neural conversion of azooKey, and than the
+standard model, Mozc and Anthy: 84 % of the sentences of the Japanese Wikipedia (Zenzai 81 %, standard model 81 %,
+Mozc 51 %, Anthy 44 %) and 81 % of the sentences of web pages (Zenzai 78 %, standard model 70 %, Mozc 67 %, Anthy 48 %).
 
-The figures are the share of examples converted without an error, with nothing in the user dictionary, on 36,116
-examples from the Japanese Wikipedia and 41,787 from FineWeb-2. Mozc and Anthy are given the reading only; the two
-models are also given the text before the cursor.
+The test data are 36,116 examples from the Japanese Wikipedia and 41,787 from web pages (FineWeb-2) that were not used
+for training the extended model. The figures are the share of examples converted without an error, with nothing in the
+user dictionary.
 
-| Test text | Scoring | Extended | Standard | Mozc | Anthy |
+| Test text | Scoring | Extended | Zenzai | zenz alone | Standard | Mozc | Anthy |
+|---|---|---|---|---|---|---|---|
+| Wikipedia | strict | 84.1 % | 80.6 % | 77.1 % | 80.6 % | 50.5 % | 44.4 % |
+| Wikipedia | loose | 89.8 % | 87.0 % | 87.5 % | 86.2 % | 69.9 % | 57.8 % |
+| FineWeb-2 | strict | 81.2 % | 78.3 % | 77.4 % | 70.3 % | 66.6 % | 48.1 % |
+| FineWeb-2 | loose | 93.2 % | 92.0 % | 91.5 % | 84.7 % | 84.9 % | 72.1 % |
+
+Strict and loose scoring are explained in [Accuracy](https://github.com/oogasawa/fcitx5-slm-ime#accuracy) in the README
+of fcitx5-slm-ime.
+
+Zenzai is [AzooKeyKanaKanjiConverter](https://github.com/azooKey/AzooKeyKanaKanjiConverter) (commit `fddde10`) with its
+dictionary and the model zenz-v3.2-small (`zenz-v3.2-small-Q5_K_M.gguf`), with an inference limit of 10. "zenz alone" is
+the same model without the dictionary, with greedy decoding. Mozc and Anthy are given the reading only; the others are
+also given the text before the cursor. Zenzai crashed on two sentences of Wikipedia, which are counted as errors.
+
+By the length of the reading, with strict scoring, on Wikipedia:
+
+| Reading | Extended | Zenzai | Standard | Mozc | Anthy |
 |---|---|---|---|---|---|
-| Wikipedia | strict | 84.1 % | 80.6 % | 50.5 % | 44.4 % |
-| Wikipedia | loose | 89.8 % | 86.2 % | 69.9 % | 57.8 % |
-| FineWeb-2 | strict | 81.2 % | 70.3 % | 66.6 % | 48.1 % |
-| FineWeb-2 | loose | 93.2 % | 84.7 % | 84.9 % | 72.1 % |
+| 20 to 29 kana | 82.1 % | 77.7 % | 77.8 % | 37.3 % | 27.8 % |
+| 30 to 39 kana | 76.0 % | 70.6 % | 70.4 % | 26.5 % | 17.0 % |
+| 40 to 49 kana | 71.7 % | 65.6 % | 63.6 % | 18.0 % | 9.8 % |
+| 50 to 59 kana | 66.9 % | 59.9 % | 59.8 % | 13.4 % | 6.0 % |
+| 60 kana or more | 54.5 % | 46.4 % | 44.3 % | 8.5 % | 3.2 % |
 
-Strict scoring counts every different character as an error. Loose scoring also accepts another way of writing the same
-words: differences of okurigana, kana or kanji, character width, numerals and symbols.
+On FineWeb-2:
 
-By the length of the reading, with strict scoring:
+| Reading | Extended | Zenzai | Standard | Mozc | Anthy |
+|---|---|---|---|---|---|
+| 20 to 29 kana | 75.8 % | 72.6 % | 61.3 % | 55.8 % | 32.3 % |
+| 30 to 39 kana | 68.1 % | 62.8 % | 53.1 % | 44.9 % | 20.9 % |
+| 40 to 49 kana | 64.2 % | 59.1 % | 45.8 % | 36.7 % | 13.4 % |
+| 50 to 59 kana | 59.2 % | 51.4 % | 39.1 % | 29.3 % | 10.0 % |
+| 60 kana or more | 50.8 % | 46.4 % | 31.0 % | 23.0 % | 5.3 % |
 
-| Reading | Wikipedia: extended | standard | Mozc | Anthy | FineWeb-2: extended | standard | Mozc | Anthy |
-|---|---|---|---|---|---|---|---|---|
-| 20 to 29 kana | 82.1 % | 77.8 % | 37.3 % | 27.8 % | 75.8 % | 61.3 % | 55.8 % | 32.3 % |
-| 30 to 39 kana | 76.0 % | 70.4 % | 26.5 % | 17.0 % | 68.1 % | 53.1 % | 44.9 % | 20.9 % |
-| 40 to 49 kana | 71.7 % | 63.6 % | 18.0 % | 9.8 % | 64.2 % | 45.8 % | 36.7 % | 13.4 % |
-| 50 to 59 kana | 66.9 % | 59.8 % | 13.4 % | 6.0 % | 59.2 % | 39.1 % | 29.3 % | 10.0 % |
-| 60 kana or more | 54.5 % | 44.3 % | 8.5 % | 3.2 % | 50.8 % | 31.0 % | 23.0 % | 5.3 % |
+## Speed
+
+The model is computed on the CPU alone. The times in the README of fcitx5-slm-ime are those of the standard model.
+See [Speed](https://github.com/oogasawa/fcitx5-slm-ime#speed) in the README of fcitx5-slm-ime.
+
+## Integration of Anthy for the alternative kanji
+
+Anthy supplies the alternative kanji, and the extended model puts them in order.
+See [Integration of Anthy for the alternative kanji](https://github.com/oogasawa/fcitx5-slm-ime#integration-of-anthy-for-the-alternative-kanji) in the README of fcitx5-slm-ime.
 
 ## Install with the Debian packages
 
@@ -124,6 +159,11 @@ tar -C "$MODEL_DIR" -czf ~/rpmbuild/SOURCES/fcitx5-slm-ime-model-extended-1.tar.
 cp LICENSE-model.txt MODEL_CARD.md ~/rpmbuild/SOURCES/
 rpmbuild -bb packaging/extended/fcitx5-slm-ime-model-extended.spec
 ```
+
+## Keys
+
+The keys are those of the program.
+See [Keys](https://github.com/oogasawa/fcitx5-slm-ime#keys) in the README of fcitx5-slm-ime.
 
 ## Train
 
@@ -207,6 +247,11 @@ loss on the validation rows.
 ### 9. Evaluate
 
 The section "Accuracy" gives the results on both sets of the test data.
+
+## Version 1 and version 2
+
+The extended model has a package for version 1.5 and one for version 2.5 of the program.
+See [Version 1 and version 2](https://github.com/oogasawa/fcitx5-slm-ime#version-1-and-version-2) in the README of fcitx5-slm-ime.
 
 ## License
 
