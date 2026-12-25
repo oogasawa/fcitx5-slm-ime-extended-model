@@ -193,6 +193,9 @@ java -jar $PAIRS_JAR LLM_URL QWEN_MODEL WORKERS ORDER_FILE PAIRS_DIR
 example with [vLLM](https://docs.vllm.ai/), and `QWEN_MODEL` is the name under which it serves the model. The command is
 run once for the chunks of Wikipedia and once for those of FineWeb-2.
 
+Qwen3.8 does not answer in place of the sentence, as Gemma 4 sometimes does. In about 0.06 % of the rows of Wikipedia,
+however, it wrote the kanji-kana text in hiragana. These rows were not removed.
+
 ### 3. Correct the readings with dictionaries
 
 The same program with the same dictionaries (`clean-readings`) corrects the readings of both texts. The command of
