@@ -36,7 +36,7 @@ package is installed at a time.
 | Sentences that need no correction, Wikipedia | 81 % | 84 % |
 | Sentences that need no correction, web pages | 70 % | 81 % |
 | Package for 1.5 | `fcitx5-slm-ime-model-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v1.5.0/fcitx5-slm-ime-model-torchscript_1-1_all.deb) | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) |
-| Package for 2.5 | `fcitx5-slm-ime-model`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.0/fcitx5-slm-ime-model_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.0/fcitx5-slm-ime-model-1-1.fc44.noarch.rpm) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) |
+| Package for 2.5 | `fcitx5-slm-ime-model`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.1/fcitx5-slm-ime-model_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.1/fcitx5-slm-ime-model-1-1.fc44.noarch.rpm) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) |
 | Model files | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime) | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2) |
 
 The packages of the extended model and their checksums (`SHA256SUMS`) are on
@@ -284,14 +284,16 @@ The extended model has 90,309,096 training rows and 770,771 validation rows.
 
 ### 6. Add the hints
 
-The dictionary is the same table of hard words. A row gets every word whose reading, of 6 kana or more, is found in the
-reading of the row, also when the answer does not have the word; at most 4 words. No other wrong words are added.
+The dictionary is the same table of hard words, `hard_words.tsv`, made for this step as in step 6 of
+[Train](https://github.com/oogasawa/fcitx5-slm-ime#6-add-the-hints) of the standard model; only the
+training uses it. A row gets every word whose reading, of 6 kana or more, is found in the reading of the row, also when
+the answer does not have the word; at most 4 words. No other wrong words are added.
 
 ```bash
 mkdir HINT_DIR
 jshell --class-path $PLAN_JAR - <<'EOF'
 import com.github.oogasawa.slmime.dataprocessing.plan.ops.HintRows
-var words = HintRows.loadHardWords(Path.of("/usr/share/slm-ime/hard_words.tsv"), 3)
+var words = HintRows.loadHardWords(Path.of("hard_words.tsv"), 3)
 var hints = new HintRows(words, 6, 4, 192, 0)
 hints.convertFile(Path.of("DATA_DIR/train.tsv"), Path.of("HINT_DIR/train.tsv"), true, 8)
 hints.convertFile(Path.of("DATA_DIR/valid.tsv"), Path.of("HINT_DIR/valid.tsv"), true, 8)
@@ -353,8 +355,8 @@ Wikipedia (https://ja.wikipedia.org/, CC BY-SA 4.0) and of the Japanese part of 
 (https://huggingface.co/datasets/HuggingFaceFW/fineweb-2, ODC-By 1.0). The readings and the phrasal unit (bunsetsu)
 boundaries were made by an LLM, Qwen3.8 (`Qwen/Qwen3.8-Flash-Next`, Qwen Community License 1.0), and checked with
 KANJIDIC2 and JMdict (CC BY-SA 4.0, the Electronic Dictionary Research and Development Group) and Sudachi (SudachiDict,
-Apache License 2.0). The table of hard words is made from JMdict (CC BY-SA 4.0) and the Manbyo dictionary of NAIST
-(CC BY 4.0, https://sociocom.naist.jp/manbyou-dic/).
+Apache License 2.0). The words of the hints in the training rows were taken from JMdict and from JMED-DICT mini (Nagai
+et al., Journal of Natural Language Processing 33(1), 2026, https://doi.org/10.5715/jnlp.33.3).
 
 ## Related repositories and data
 
