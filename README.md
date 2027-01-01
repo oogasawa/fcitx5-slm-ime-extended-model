@@ -10,11 +10,11 @@ requires the meaning of the whole sentence, and the meaning requires a correct c
 dependency: the model reads the typed hiragana and writes the kanji-kana text together with the phrasal unit (bunsetsu)
 boundaries in one pass, with no separate morphological analyzer.
 
-The standard model, which is installed with the program, learned from a fifth of the Japanese Wikipedia. The text that
+The standard model, which is installed with the program, learned from all of the Japanese Wikipedia. The text that
 people type every day is not only text like that of an encyclopedia, and on the text of web pages the standard model
 makes more errors than on Wikipedia.
 
-The extended model learned from about 19 times as much data, made from all of the Japanese Wikipedia and from web pages.
+The extended model learned from about 3 times as much data, made from all of the Japanese Wikipedia and from web pages.
 It converts both kinds of text with fewer errors than the standard model, and is used in the same way.
 
 This README follows the order of the [README of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime#readme) and
@@ -28,15 +28,15 @@ package is installed at a time.
 
 | | Standard model | Extended model |
 |---|---|---|
-| Training text | a fifth of the Japanese Wikipedia | all of the Japanese Wikipedia, and web pages (FineWeb-2) |
+| Training text | all of the Japanese Wikipedia | all of the Japanese Wikipedia, and web pages (FineWeb-2) |
 | Readings written by | Gemma 4 | Qwen3.8 |
-| Training data | 4.8 million rows | 90.3 million rows |
-| Parameters | 62.5 million | 72.6 million |
-| Model file (`model.safetensors`) | 250 MB | 291 MB |
-| Sentences that need no correction, Wikipedia | 81 % | 84 % |
-| Sentences that need no correction, web pages | 70 % | 81 % |
-| Package for 1.5 | `fcitx5-slm-ime-model-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v1.5.0/fcitx5-slm-ime-model-torchscript_1-1_all.deb) | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) |
-| Package for 2.5 | `fcitx5-slm-ime-model`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.1/fcitx5-slm-ime-model_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.1/fcitx5-slm-ime-model-1-1.fc44.noarch.rpm) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) |
+| Training data | 28.7 million rows | 90.3 million rows |
+| Parameters | 70.9 million | 72.6 million |
+| Model file (`model.safetensors`) | 284 MB | 291 MB |
+| Sentences that need no correction, Wikipedia | 84 % | 84 % |
+| Sentences that need no correction, web pages | 75 % | 81 % |
+| Package for 1.5 | `fcitx5-slm-ime-model-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v1.5.0/fcitx5-slm-ime-model-torchscript_2-1_all.deb) | `fcitx5-slm-ime-model-extended-torchscript`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-torchscript_1-1_all.deb) |
+| Package for 2.5 | `fcitx5-slm-ime-model`: [deb](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.1/fcitx5-slm-ime-model_2-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime/releases/download/v2.5.1/fcitx5-slm-ime-model-2-1.fc44.noarch.rpm) | `fcitx5-slm-ime-model-extended`: [deb](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended_1-1_all.deb), [rpm](https://github.com/oogasawa/fcitx5-slm-ime-extended-model/releases/download/v1/fcitx5-slm-ime-model-extended-1-1.fc44.noarch.rpm) |
 | Model files | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime) | [Hugging Face](https://huggingface.co/oogasawa/fcitx5-slm-ime-wikipedia-fineweb2) |
 
 The packages of the extended model and their checksums (`SHA256SUMS`) are on
@@ -110,8 +110,8 @@ To go back to the standard model, download its package from the
 [releases of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime/releases), install it, and restart fcitx5:
 
 ```bash
-sudo apt install ./fcitx5-slm-ime-model_1-1_all.deb                # version 2.5
-sudo apt install ./fcitx5-slm-ime-model-torchscript_1-1_all.deb    # version 1.5
+sudo apt install ./fcitx5-slm-ime-model_2-1_all.deb                # version 2.5
+sudo apt install ./fcitx5-slm-ime-model-torchscript_2-1_all.deb    # version 1.5
 fcitx5 -r -d
 ```
 
@@ -134,7 +134,7 @@ To go back to the standard model, download its package from the
 [releases of fcitx5-slm-ime](https://github.com/oogasawa/fcitx5-slm-ime/releases), and run:
 
 ```bash
-sudo dnf swap fcitx5-slm-ime-model-extended ./fcitx5-slm-ime-model-1-1.fc44.noarch.rpm
+sudo dnf swap fcitx5-slm-ime-model-extended ./fcitx5-slm-ime-model-2-1.fc44.noarch.rpm
 fcitx5 -r -d
 ```
 
@@ -187,8 +187,8 @@ java -cp $CORPUS_JAR -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntity
 java -cp $CORPUS_JAR com.github.oogasawa.slmime.dataprocessing.corpus.WikiToChunks jawiki_text.tsv CHUNK_DIR 0 200
 ```
 
-These are the commands of the standard model, on the same dump of the Japanese Wikipedia (2026-07-01). The extended
-model uses all 50,586 chunks, not a fifth of them. It also uses 125,831 chunks of web pages: eight samples of the
+These are the commands of the standard model, on the same dump of the Japanese Wikipedia (2026-07-01). Like the standard
+model, the extended model uses all 50,586 chunks. It also uses 125,831 chunks of web pages: eight samples of the
 Japanese part of FineWeb-2, taken one after another with this command:
 
 ```bash
